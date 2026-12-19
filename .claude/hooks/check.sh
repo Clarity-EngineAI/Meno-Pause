@@ -2,13 +2,17 @@
 # Runs after every Edit or Write in Claude Code.
 # Runs the "typecheck" and "lint" npm scripts if package.json defines them.
 # Exits 0 (silent) when there is no package.json or no such scripts yet.
+# Exits 0 with a note when dependencies are not installed.
 # Exits 2 on failure so Claude sees the errors and fixes them.
 
 set -u
 cd "${CLAUDE_PROJECT_DIR:-$(pwd)}" || exit 0
 
 [ -f package.json ] || exit 0
-[ -d node_modules ] || exit 0
+if [ ! -d node_modules ]; then
+  echo "check.sh: skipped typecheck/lint, node_modules missing (run npm install)" >&2
+  exit 0
+fi
 
 has_script() {
   grep -Eq "\"$1\"[[:space:]]*:" package.json
